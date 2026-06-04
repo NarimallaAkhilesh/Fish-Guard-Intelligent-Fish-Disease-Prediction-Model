@@ -56,6 +56,21 @@ device = torch.device("cpu")
 model = FishDiseaseModel(len(class_names))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 model_path = os.path.join(BASE_DIR, "..", "best_fish_model.pth")
+
+# Download model if not found (useful for cloud deployments since model is ignored in Git)
+if not os.path.exists(model_path):
+	import urllib.request
+	download_url = os.environ.get("MODEL_DOWNLOAD_URL")
+	if download_url:
+		print(f"Model not found locally. Downloading from {download_url}...")
+		try:
+			urllib.request.urlretrieve(download_url, model_path)
+			print("Model downloaded successfully!")
+		except Exception as e:
+			raise RuntimeError(f"Failed to download model weights: {e}")
+	else:
+		print("WARNING: Model weights not found and MODEL_DOWNLOAD_URL is not set!")
+
 model.load_state_dict(torch.load(model_path, map_location=device))
 model.eval()
 
