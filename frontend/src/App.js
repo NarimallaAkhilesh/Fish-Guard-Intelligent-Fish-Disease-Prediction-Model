@@ -66,7 +66,8 @@ function App() {
 		formData.append("file", file);
 
 		try {
-			const res = await axios.post("http://127.0.0.1:8000/predict", formData);
+			const apiBaseUrl = process.env.REACT_APP_API_URL || "http://127.0.0.1:8000";
+			const res = await axios.post(`${apiBaseUrl}/predict`, formData);
 
 			if (res.data.error) {
 				alert(res.data.error);
